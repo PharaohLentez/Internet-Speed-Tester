@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bro Are You Gay Game (Darkness Mode)</title>
+  <style>
+    * { box-sizing: border-box; transition: background 0.3s, color 0.3s; }
+
+    body {
+      background: #f8f8f8;
+      color: #333;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    body.dark {
+      background: #121212;
+      color: #e0e0e0;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 1.8em;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      margin: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+      max-width: 250px;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    body.dark button {
+      background: #444;
+      color: #fff;
+    }
+
+    #themeToggle {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      background: #333;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    body.dark #themeToggle {
+      background: #eee;
+      color: #111;
+    }
+
+    #board {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 10px;
+    }
+
+    #container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #444;
+      background: #fff;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: bold;
+      aspect-ratio: 1 / 1;
+      user-select: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .box:active {
+      background: #eaeaea;
+    }
+
+    body.dark .box {
+      background: #1e1e1e;
+      border-color: #666;
+      color: #fff;
+    }
+
+    .win-line {
+      position: absolute;
+      background: #ff3333;
+      height: 4px;
+      width: 100%;
+      top: 50%;
+      left: 0;
+      transform-origin: center;
+      transform: translateY(-50%);
+      z-index: 5;
+      display: none;
+    }
+
+    .alert {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+      text-align: center;
+      width: 80%;
+      max-width: 300px;
+    }
+
+    body.dark .alert {
+      background: #222;
+      color: #fff;
+    }
+
+    .about-box {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      z-index: 999;
+      width: 80%;
+    }
+
+    body.dark .about-box {
+      background: #222;
+      color: #fff;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 998;
+    }
+
+    @media (max-width: 400px) {
+      h1 { font-size: 1.4em; }
+      button { font-size: 14px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="themeToggle" onclick="toggleTheme()">Eternal Darkness Mode</button>
+
+  <!--OOh look some dickhead is looking at the code so he can cheat -->
+  <div id="startScreen" class="screen active">
+    <h1>Bro Are You Gay Game </h1>
+    <button onclick="startGame()">Start Game</button>
+    <button onclick="showAbout()">About Game</button>
+  </div>
+
+  <!-- W -->
+  <div id="gameScreen" class="screen">
+    <h1>Game Board</h1>
+    <div id="board">
+      <div id="container">
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+        <div class="box" onclick="play(this)"></div>
+      </div>
+      <div id="winLine" class="win-line"></div>
+    </div>
+  </div>
+
+  <!-- ℹ️ About Popup -->
+  <div class="overlay" id="overlay"></div>
+  <div id="aboutBox" class="about-box" style="display:none;">
+    <h2>About the Game</h2>
+    <p>
+Have you ever found yourself  in a position where u think  your bro is gay and somehow do not have enough evidence to prove it ,
+well in this lighthearted tic-tac toe game where u play against him to find out whether he is gay. And u know the problem about gay people 
+is that they dont play to win they play to have fun like little bitches .Every game i play is to prove i am better than u .To play take 
+turns tapping the boxes the first to get 3 in a row wins .
+I hope u prove hes GAY  to save your ass from them being clapped by someone you have know ,someone you have trusted .And for the
+ whores this game is not for you but  it is time to go to the kitchen and  teach that ass how to cook something deliciousStop reading 
+ this and go prove he is not GAY BYE NOW.</p>
+    <button onclick="closeAbout()">Close</button>
+  </div>
+
+  <script>
+    let currentPlayer = "Gay";
+    let moves = 0;
+    let gameOver = false;
+    const boxes = document.querySelectorAll('.box');
+    const winLine = document.getElementById('winLine');
+
+    function startGame() {
+      document.getElementById('startScreen').classList.remove('active');
+      document.getElementById('gameScreen').classList.add('active');
+    }
+
+    function showAbout() {
+      document.getElementById('overlay').style.display = 'block';
+      document.getElementById('aboutBox').style.display = 'block';
+    }
+
+    function closeAbout() {
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('aboutBox').style.display = 'none';
+    }
+
+    function play(cell) {
+      if (cell.textContent === "" && !gameOver) {
+        cell.textContent = currentPlayer;
+        moves++;
+        checkWinner();
+        currentPlayer = currentPlayer === "Gay" ? "Not Gay" : "Gay";
+      }
+    }
+
+    function checkWinner() {
+      const combos = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+
+      for (let i = 0; i < combos.length; i++) {
+        const [a,b,c] = combos[i];
+        if (boxes[a].textContent &&
+            boxes[a].textContent === boxes[b].textContent &&
+            boxes[a].textContent === boxes[c].textContent) {
+          drawWinLine(i);
+          showResult(boxes[a].textContent);
+          return;
+        }
+      }
+
+      if (moves === 9) showResult("Draw");
+    }
+
+    function drawWinLine(comboIndex) {
+      winLine.style.display = 'block';
+      winLine.style.transform = '';
+
+      switch(comboIndex) {
+        case 0: winLine.style.top = '16.5%'; break;
+        case 1: winLine.style.top = '50%'; break;
+        case 2: winLine.style.top = '83.5%'; break;
+        case 3: winLine.style.left = '16.5%'; winLine.style.transform = 'translateY(-50%) rotate(90deg)'; break;
+        case 4: winLine.style.left = '50%'; winLine.style.transform = 'translateY(-50%) rotate(90deg)'; break;
+        case 5: winLine.style.left = '83.5%'; winLine.style.transform = 'translateY(-50%) rotate(90deg)'; break;
+        case 6: winLine.style.left = '50%'; winLine.style.transform = 'translate(-50%, -50%) rotate(45deg)'; break;
+        case 7: winLine.style.left = '50%'; winLine.style.transform = 'translate(-50%, -50%) rotate(-45deg)'; break;
+      }
+    }
+
+    function showResult(winner) {
+      const div = document.createElement('div');
+      div.className = 'alert';
+      div.innerHTML = winner === "Draw" ? `<h3>It's a draw!</h3>` :
+        `<h3>${winner} Wins!</h3>`;
+      const restartBtn = document.createElement('button');
+      restartBtn.textContent = "Play Again";
+      restartBtn.onclick = () => { location.reload(); };
+      div.appendChild(restartBtn);
+      document.body.appendChild(div);
+      gameOver = true;
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      document.getElementById('themeToggle').textContent =
+        document.body.classList.contains('dark') ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+  </script>
+</body>
+</html>

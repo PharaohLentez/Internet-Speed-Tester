@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Internet Speed Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 350px;
+      position: relative;
+    }
+
+    .top-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      margin: 20px auto;
+      display: block;
+    }
+
+    button {
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #007bff, #00d4ff);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 0.9em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #0056b3, #0099cc);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    #result {
+      font-size: 1.5em;
+      margin-top: 15px;
+      color: green;
+    }
+
+    #usageMessage {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    #pingResult, #uploadResult {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    #history {
+      margin-top: 30px;
+      font-size: 0.9em;
+      color: #555;
+      width: 100%;
+      text-align: left;
+    }
+
+    #logList {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    #loader {
+      display: none;
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #3498db;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 15px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /*  Dark mode styles */
+    body.dark-mode {
+      background: #181818;
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .container {
+      background: #242424;
+      color: #e0e0e0;
+    }
+
+    body.dark-mode #usageMessage {
+      color: #e0e0e0;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        width: 90%;
+        padding: 20px;
+      }
+
+      .top-buttons {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .top-buttons button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top buttons (Start + Dark Mode) -->
+    <div class="top-buttons">
+    <button onclick="toggleDarkMode()">Eternal Darkness Mode</button>
+    </div>
+
+    <h2>Internet Speed Tester</h2>
+    <canvas id="gauge" width="200" height="200"></canvas>
+	 <button onclick="testSpeed()">Start Test</button>
+
+    <div id="loader"></div>
+    <div id="loadingMessage" style="margin-top:10px; font-size:14px; color:#555; display:none;">
+      Testing your speed, please calm your tits ...
+    </div>
+
+    <div id="result">Speed: -- Mbps</div>
+    <div id="usageMessage"></div>
+    <div id="pingResult">Ping: -- ms</div>
+    <div id="uploadResult">Upload: -- Mbps</div>
+
+    <div id="history">
+      <h3>Previous Tests</h3>
+      <ul id="logList"></ul>
+    </div>
+
+    <!-- Game Button -->
+    <button style="margin-top:15px;" onclick="window.location.href='Bro are u gay.html'"> Play Bro are u Gay Game</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gauge');
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 80;
+
+    function drawGauge(value) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#eee';
+      ctx.lineWidth = 20;
+      ctx.stroke();
+
+      const endAngle = (value / 100) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, -Math.PI / 2, endAngle - Math.PI / 2);
+      ctx.strokeStyle = value < 10 ? 'red' : value < 30 ? 'orange' : 'green';
+      ctx.lineWidth = 20;
+      ctx.stroke();
+
+      ctx.font = "20px Arial";
+      ctx.fillStyle = "#333";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${value.toFixed(1)} Mbps`, centerX, centerY);
+    }
+
+    function animateGauge(targetValue) {
+      let current = 0;
+      const step = targetValue / 50;
+      const interval = setInterval(() => {
+        if (current >= targetValue) {
+          clearInterval(interval);
+          drawGauge(targetValue);
+        } else {
+          drawGauge(current);
+          current += step;
+        }
+      }, 20);
+    }
+
+    async function testSpeed() {
+      showLoader(true);
+
+      // Reset
+      document.getElementById("result").textContent = "Testing...";
+      document.getElementById("pingResult").textContent = "Ping: -- ms";
+      document.getElementById("uploadResult").textContent = "Upload: -- Mbps";
+      document.getElementById("usageMessage").textContent = "";
+
+      const imageAddr = "https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg";
+      const downloadSize = 5 * 1024 * 1024;
+      const startTime = new Date().getTime();
+      const cacheBuster = "?nnn=" + startTime;
+      const download = new Image();
+
+      download.onload = async function () {
+        const endTime = new Date().getTime();
+        const duration = (endTime - startTime) / 1000;
+        const bitsLoaded = downloadSize * 8;
+        const speedBps = bitsLoaded / duration;
+        const speedMbps = (speedBps / 1024 / 1024).toFixed(2);
+
+        document.getElementById("result").textContent = `Speed: ${speedMbps} Mbps`;
+        animateGauge(parseFloat(speedMbps));
+        showUsageMessage(parseFloat(speedMbps));
+        storeResult(speedMbps);
+        displayHistory();
+
+        await testPing();
+        await testUpload();
+        showLoader(false);
+      };
+
+      download.onerror = function () {
+        document.getElementById("result").textContent = "Error testing speed.";
+        drawGauge(0);
+        showLoader(false);
+      };
+
+      download.src = imageAddr + cacheBuster;
+    }
+
+    function showUsageMessage(speed) {
+      const msgEl = document.getElementById('usageMessage');
+      let message = '';
+      let color = '';
+
+      if (speed < 2) {
+        message = '❌ Very slow. Not suitable for streaming or gaming.';
+        color = 'red';
+      } else if (speed < 5) {
+        message = '⚠️ OK for basic browsing and SD streaming.';
+        color = 'orange';
+      } else if (speed < 15) {
+        message = '✅ Good for HD streaming and light gaming.';
+        color = '#28a745';
+      } else if (speed < 50) {
+        message = '🎮 Great for gaming, HD streaming, and multiple devices.';
+        color = '#007bff';
+      } else {
+        message = '🚀 Excellent! Perfect for 4K streaming, gaming, and heavy use.';
+        color = '#6f42c1';
+      }
+
+      msgEl.textContent = message;
+      msgEl.style.color = color;
+    }
+
+    async function testPing() {
+      const start = performance.now();
+      await fetch('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store' });
+      const end = performance.now();
+      document.getElementById('pingResult').textContent = `Ping: ${Math.round(end - start)} ms`;
+    }
+
+    async function testUpload() {
+      try {
+        const data = new Blob([new ArrayBuffer(2000000)]);
+        const start = performance.now();
+        const response = await fetch('https://httpbin.org/post', { method: 'POST', body: data });
+        const end = performance.now();
+        if (response.ok) {
+          const duration = (end - start) / 1000;
+          const bitsUploaded = data.size * 8;
+          const speedBps = bitsUploaded / duration;
+          const speedMbps = (speedBps / 1024 / 1024).toFixed(2);
+          document.getElementById('uploadResult').textContent = `Upload: ${speedMbps} Mbps`;
+        } else {
+          document.getElementById('uploadResult').textContent = `Upload: Error`;
+        }
+      } catch {
+        document.getElementById('uploadResult').textContent = `Upload: Error`;
+      }
+    }
+
+    function storeResult(speed) {
+      const history = JSON.parse(localStorage.getItem('speedHistory') || "[]");
+      history.push({ time: new Date().toLocaleString(), speed });
+      localStorage.setItem('speedHistory', JSON.stringify(history.slice(-10)));
+    }
+
+    function displayHistory() {
+      const history = JSON.parse(localStorage.getItem('speedHistory') || "[]");
+      const logList = document.getElementById("logList");
+      logList.innerHTML = '';
+      history.reverse().forEach(entry => {
+        const li = document.createElement('li');
+        li.textContent = `${entry.time}: ${entry.speed} Mbps`;
+        logList.appendChild(li);
+      });
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+    }
+
+    function showLoader(show) {
+      document.getElementById('loader').style.display = show ? 'block' : 'none';
+      document.getElementById('loadingMessage').style.display = show ? 'block' : 'none';
+    }
+
+    displayHistory();
+    drawGauge(0);
+  </script>
+</body>
+</html>
